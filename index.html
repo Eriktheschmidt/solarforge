@@ -6,737 +6,259 @@
   <meta name="theme-color" content="#0b1120" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>SolarForge — Solar Hookup Guide &amp; Simulator</title>
+  <title>SolarForge — FlexBOSS21 + GridBOSS Hookup Map</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body class="mode-guide">
-  <div class="app-shell">
-    <!-- Clean Top Header with Mode Switcher -->
-    <header class="topbar">
+<body>
+  <div class="app">
+    <!-- Minimal Header -->
+    <header class="header">
       <div class="brand">
-        <div class="brand-icon" aria-hidden="true">☀</div>
+        <span class="brand-dot" aria-hidden="true">☀</span>
         <div>
           <h1>SolarForge</h1>
-          <p class="subtitle">EG4 FlexBOSS21 + GridBOSS + 314Ah WallMount</p>
+          <p>FlexBOSS21 + GridBOSS + 314Ah Hookup Map</p>
         </div>
       </div>
-
-      <div class="mode-switcher" role="tablist" aria-label="App Mode">
-        <button type="button" class="mode-btn active" id="btnModeGuide" data-mode="guide">📘 Hookup Guide</button>
-        <button type="button" class="mode-btn" id="btnModeSim" data-mode="sim">⚡ Simulator</button>
-      </div>
+      <button type="button" class="zoom-btn" id="btnToggleZoom">🔍 Fit Screen</button>
     </header>
 
-    <!-- SIMULATOR-ONLY CONTROLS (Hidden in Guide Mode to eliminate clutter!) -->
-    <section class="sim-only sim-controls-bar">
-      <div class="sun-bar">
-        <label for="sunSlider">
-          <span>☀ Sun</span>
-          <strong id="sunPercentLabel">80%</strong>
-        </label>
-        <input type="range" id="sunSlider" min="0" max="100" value="80" />
-        <div class="sun-presets">
-          <button type="button" class="chip-btn" data-sun="0">Night</button>
-          <button type="button" class="chip-btn" data-sun="35">Cloudy</button>
-          <button type="button" class="chip-btn active" data-sun="80">Sunny</button>
-          <button type="button" class="chip-btn" data-sun="100">Peak</button>
-        </div>
+    <!-- Live Warning Banner (only shown if voltage/drop/shutoff alert triggers) -->
+    <div id="alertBanner" class="alert-banner" aria-live="polite"></div>
+
+    <!-- Main Interactive Wiring Diagram -->
+    <section class="diagram-card">
+      <div class="swipe-hint">👆 Tap any box to see how it connects · Swipe diagram left/right</div>
+      <div class="schematic-wrap" id="schematicWrap">
+        <svg id="schematicSvg" viewBox="0 0 1040 560" role="img" aria-label="EG4 FlexBOSS21 and GridBOSS Wiring Diagram">
+          <defs>
+            <pattern id="gridDots" width="24" height="24" patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="2" r="1" fill="rgba(148, 163, 184, 0.14)" />
+            </pattern>
+          </defs>
+
+          <rect x="0" y="0" width="1040" height="560" rx="14" fill="url(#gridDots)" />
+
+          <!-- ==================== WIRES ==================== -->
+          <!-- Utility Meter <-> GridBOSS (200A Service) -->
+          <path class="wire-base" d="M 218 92 L 415 92" />
+          <path id="wireGridFlow" class="wire-flow flow-grid" d="M 218 92 L 415 92" />
+
+          <!-- GridBOSS -> Main Breaker Panel (200A Feeder) -->
+          <path class="wire-base" d="M 665 92 L 822 92" />
+          <path id="wireFeederFlow" class="wire-flow flow-load" d="M 665 92 L 822 92" />
+
+          <!-- Main Breaker Panel -> House Loads -->
+          <path class="wire-base" d="M 920 156 L 920 236" />
+          <path id="wireBranchFlow" class="wire-flow flow-load" d="M 920 156 L 920 236" />
+
+          <!-- Solar -> Combiner (2 strings) -> Shutoff -> FlexBOSS21 -->
+          <path class="wire-base wire-thin" d="M 196 286 L 230 286" />
+          <path id="wireStr1Flow" class="wire-flow flow-solar wire-thin" d="M 196 286 L 230 286" />
+          <path class="wire-base wire-thin" d="M 196 316 L 230 316" />
+          <path id="wireStr2Flow" class="wire-flow flow-solar wire-thin" d="M 196 316 L 230 316" />
+          <path class="wire-base" d="M 304 301 L 326 301" />
+          <path id="wireCombFlow" class="wire-flow flow-solar" d="M 304 301 L 326 301" />
+          <path class="wire-base" d="M 396 301 L 415 301" />
+          <path id="wireSolarFlow" class="wire-flow flow-solar" d="M 396 301 L 415 301" />
+
+          <!-- FlexBOSS21 <-> GridBOSS (90A Port) -->
+          <path class="wire-base" d="M 540 236 L 540 156" />
+          <path id="wireInvGbFlow" class="wire-flow flow-inv-gb" d="M 540 236 L 540 156" />
+
+          <!-- EG4 314Ah Batteries <-> FlexBOSS21 (51.2V 2/0 + BMS) -->
+          <path class="wire-base" d="M 540 426 L 540 368" />
+          <path id="wireBattFlow" class="wire-flow flow-batt" d="M 540 426 L 540 368" />
+
+          <!-- ==================== CLEAN WIRE LABELS ==================== -->
+          <text x="316" y="78" text-anchor="middle" class="wire-spec">200A Service (2/0 Cu)</text>
+          <rect x="274" y="100" width="84" height="22" rx="11" class="badge-bg" />
+          <text id="badgeGrid" x="316" y="115" text-anchor="middle" class="badge-txt">0.0 kW</text>
+
+          <text x="743" y="78" text-anchor="middle" class="wire-spec">200A Feeder (2/0 Cu)</text>
+          <rect x="701" y="100" width="84" height="22" rx="11" class="badge-bg" />
+          <text id="badgeFeeder" x="743" y="115" text-anchor="middle" class="badge-txt">4.1 kW</text>
+
+          <rect x="862" y="185" width="116" height="22" rx="11" class="badge-bg" />
+          <text id="badgeBranch" x="920" y="200" text-anchor="middle" class="badge-txt">240V · 16.9A</text>
+
+          <rect x="464" y="185" width="152" height="22" rx="11" class="badge-bg" />
+          <text id="badgeInvGb" x="540" y="200" text-anchor="middle" class="badge-txt">90A Port · +4.1 kW</text>
+
+          <text x="314" y="250" text-anchor="middle" class="wire-spec">PV DC (10 AWG)</text>
+          <rect x="262" y="352" width="104" height="22" rx="11" class="badge-bg" />
+          <text id="badgeSolar" x="314" y="367" text-anchor="middle" class="badge-txt">6.4 kW · 0.5%</text>
+
+          <rect x="455" y="386" width="170" height="22" rx="11" class="badge-bg" />
+          <text id="badgeBatt" x="540" y="401" text-anchor="middle" class="badge-txt">2/0 + BMS · +42A</text>
+
+          <!-- ==================== ROW 1: AC SERVICE PATH ==================== -->
+          <!-- 1. Utility Meter -->
+          <g class="node" id="nodeGrid" tabindex="0">
+            <rect x="22" y="28" width="196" height="128" rx="14" class="node-bg" />
+            <rect x="22" y="28" width="196" height="6" rx="3" fill="#c084fc" />
+            <text x="38" y="56" class="node-title">🗼 Utility Meter</text>
+            <text id="svgGridKw" x="38" y="88" class="node-val grid-c">0.00 kW</text>
+            <text x="38" y="112" class="node-sub">200A Grid Service</text>
+            <text x="38" y="132" class="node-hint">→ Top of GridBOSS</text>
+          </g>
+
+          <!-- 2. EG4 GridBOSS -->
+          <g class="node" id="nodeGridboss" tabindex="0">
+            <rect x="415" y="28" width="250" height="128" rx="14" class="node-bg node-gb" />
+            <rect x="415" y="28" width="250" height="6" rx="3" fill="#06b6d4" />
+            <text x="540" y="56" text-anchor="middle" class="node-title">🔀 EG4 GridBOSS</text>
+            <text x="540" y="80" text-anchor="middle" class="node-sub">200A Smart Service Hub</text>
+            <text id="svgGbFlow" x="540" y="106" text-anchor="middle" class="node-pill-txt">Inv: +4.1 kW → Panel: 4.1 kW</text>
+            <text x="540" y="132" text-anchor="middle" class="node-hint">Combines Grid + FlexBOSS21</text>
+          </g>
+
+          <!-- 3. Main Breaker Panel -->
+          <g class="node" id="nodeBreaker" tabindex="0">
+            <rect x="822" y="28" width="196" height="128" rx="14" class="node-bg node-panel" />
+            <rect x="822" y="28" width="196" height="6" rx="3" fill="#f59e0b" />
+            <text x="838" y="56" class="node-title">⚡ Main Panel</text>
+            <text id="svgPanelAmps" x="838" y="88" class="node-val load-c">16.9 A</text>
+            <text x="838" y="112" class="node-sub">200A House Breakers</text>
+            <text x="838" y="132" class="node-hint">Fed from GridBOSS</text>
+          </g>
+
+          <!-- ==================== ROW 2: SOLAR -> COMBINER -> SHUTOFF -> FLEXBOSS21 ==================== -->
+          <!-- 4. Solar Panels -->
+          <g class="node active" id="nodeSolar" tabindex="0">
+            <rect x="22" y="236" width="174" height="132" rx="14" class="node-bg" />
+            <rect x="22" y="236" width="174" height="6" rx="3" fill="#22c55e" />
+            <text x="36" y="264" class="node-title">☀ Solar Panels</text>
+            <text id="svgSolarKw" x="36" y="294" class="node-val solar-c">6.37 kW</text>
+            <text id="svgSolarCount" x="36" y="316" class="node-sub">20 × 400W (8.0 kW)</text>
+            <text id="svgSolarVolt" x="36" y="336" class="node-hint">370V · 17.3A DC</text>
+          </g>
+
+          <!-- 4B. PV Combiner -->
+          <g class="node" id="nodeCombiner" tabindex="0">
+            <rect x="230" y="262" width="74" height="78" rx="10" class="node-bg node-small" />
+            <rect x="230" y="262" width="74" height="5" rx="2.5" fill="#22c55e" />
+            <text x="267" y="286" text-anchor="middle" class="small-title">PV</text>
+            <text x="267" y="300" text-anchor="middle" class="small-title">Combiner</text>
+            <text x="267" y="320" text-anchor="middle" class="small-sub">2 Strings</text>
+            <text x="267" y="333" text-anchor="middle" class="small-sub">Fuse+SPD</text>
+          </g>
+
+          <!-- 4C. Solar Shutoff (Tap to toggle ON/OFF) -->
+          <g class="node" id="nodeShutoff" tabindex="0">
+            <rect id="svgShutoffRect" x="326" y="262" width="70" height="78" rx="10" class="node-bg node-shutoff-on" />
+            <rect x="326" y="262" width="70" height="5" rx="2.5" fill="#ef4444" />
+            <text x="361" y="286" text-anchor="middle" class="small-title">Solar</text>
+            <text x="361" y="300" text-anchor="middle" class="small-title">Shutoff</text>
+            <rect id="svgShutoffBg" x="338" y="308" width="46" height="18" rx="9" fill="#16a34a" />
+            <text id="svgShutoffTxt" x="361" y="321" text-anchor="middle" class="shutoff-txt">ON</text>
+            <text x="361" y="336" text-anchor="middle" class="small-sub">Tap to flip</text>
+          </g>
+
+          <!-- 5. EG4 FlexBOSS21 -->
+          <g class="node" id="nodeFlexboss" tabindex="0">
+            <rect x="415" y="236" width="250" height="132" rx="14" class="node-bg node-inv" />
+            <rect x="415" y="236" width="250" height="6" rx="3" fill="#a855f7" />
+            <text x="540" y="264" text-anchor="middle" class="node-title">⚡ EG4 FlexBOSS21</text>
+            <text x="540" y="288" text-anchor="middle" class="node-sub">21kW PV · 16kW AC · 3 MPPTs</text>
+            <text id="svgInvStatus" x="540" y="314" text-anchor="middle" class="node-pill-txt">PV In: 6.4 kW · MPPT: 370V</text>
+            <text x="540" y="340" text-anchor="middle" class="node-hint">PV &amp; Batt in bottom → 90A AC up</text>
+          </g>
+
+          <!-- 6. House Loads (3x Mini Splits + Base) -->
+          <g class="node" id="nodeHouse" tabindex="0">
+            <rect x="822" y="236" width="196" height="132" rx="14" class="node-bg" />
+            <rect x="822" y="236" width="196" height="6" rx="3" fill="#fb923c" />
+            <text x="838" y="264" class="node-title">🏠 House Loads</text>
+            <text id="svgLoadKw" x="838" y="294" class="node-val load-c">4.05 kW</text>
+            <text x="838" y="316" class="node-sub">3× Mini Splits (3.0 kW)</text>
+            <text x="838" y="336" class="node-hint">+ Lights, Fridge, TV (1.05 kW)</text>
+          </g>
+
+          <!-- ==================== ROW 3: EG4 314Ah BATTERIES ==================== -->
+          <g class="node" id="nodeBattery" tabindex="0">
+            <rect x="375" y="426" width="330" height="110" rx="14" class="node-bg" />
+            <rect x="375" y="426" width="330" height="6" rx="3" fill="#38bdf8" />
+            <text x="392" y="454" class="node-title">🔋 EG4 314Ah WallMount Bank</text>
+            <text id="svgBattKw" x="392" y="486" class="node-val batt-c">+2.15 kW</text>
+            <text id="svgBattMeta" x="528" y="482" class="node-sub">2 × 16.1 kWh (32.2 kWh)</text>
+            <text id="svgBattTime" x="528" y="502" class="node-hint">Full in 6h 0m · +42A</text>
+            <text x="392" y="518" class="node-hint">2/0 AWG Pos/Neg + RJ45 BMS → FlexBOSS21</text>
+          </g>
+        </svg>
       </div>
 
-      <label class="grid-toggle" title="Turn off utility grid to test battery backup mode">
-        <input type="checkbox" id="gridConnectedToggle" checked />
-        <span class="toggle-track"><span class="toggle-thumb"></span></span>
-        <span id="gridStatusText">Grid: Online</span>
-      </label>
+      <!-- Tap-to-Learn Hookup Callout (Always crystal clear, updates on tap!) -->
+      <div class="hookup-card" id="hookupCard">
+        <div class="hookup-head">
+          <strong id="hookupTitle">☀ Solar Panels → PV Combiner → FlexBOSS21</strong>
+          <span class="hookup-wire" id="hookupWire">10 AWG PV Wire</span>
+        </div>
+        <p id="hookupDesc">Wire panels in series strings (~350–420V DC) to the PV Combiner Box (or straight to FlexBOSS21 MPPT 1 &amp; 2), then through the Solar Shutoff into the bottom PV inputs of FlexBOSS21.</p>
+      </div>
     </section>
 
-    <!-- SIMULATOR-ONLY 4-Stat Live Bar -->
-    <section class="sim-only kpi-strip" aria-label="Live System Summary">
-      <div class="kpi-card kpi-solar">
-        <span class="kpi-label">Solar In</span>
-        <strong class="kpi-value" id="kpiSolarKw">0.00 kW</strong>
-        <span class="kpi-sub" id="kpiSolarSub">20 panels @ 370V</span>
+    <!-- JUST THE 4 SCALABLE CONTROLS -->
+    <section class="controls-grid" aria-label="System Controls">
+      <!-- 1. Solar Panels -->
+      <div class="ctrl-card">
+        <div class="ctrl-top">
+          <span class="ctrl-label">☀ Solar Panels (400W)</span>
+          <strong id="ctrlPanelsVal" class="ctrl-big solar-txt">20 panels</strong>
+        </div>
+        <div class="stepper">
+          <button type="button" class="step-btn" id="btnPanelMinus">−</button>
+          <input type="range" id="sliderPanels" min="2" max="52" step="2" value="20" />
+          <button type="button" class="step-btn" id="btnPanelPlus">+</button>
+        </div>
+        <div class="ctrl-sub" id="ctrlPanelsSub">8.0 kW array · 34.0 kWh/day est.</div>
       </div>
-      <div class="kpi-card kpi-battery">
-        <span class="kpi-label">EG4 314Ah Bank</span>
-        <strong class="kpi-value" id="kpiBattFlow">+0.00 kW</strong>
-        <span class="kpi-sub" id="kpiBattSub">0 A · 60% SoC</span>
+
+      <!-- 2. EG4 314Ah Battery Packs -->
+      <div class="ctrl-card">
+        <div class="ctrl-top">
+          <span class="ctrl-label">🔋 EG4 314Ah Packs</span>
+          <strong id="ctrlBattVal" class="ctrl-big batt-txt">2 packs</strong>
+        </div>
+        <div class="stepper">
+          <button type="button" class="step-btn" id="btnBattMinus">−</button>
+          <input type="range" id="sliderBatt" min="1" max="12" step="1" value="2" />
+          <button type="button" class="step-btn" id="btnBattPlus">+</button>
+        </div>
+        <div class="ctrl-sub" id="ctrlBattSub">32.2 kWh total · 628 Ah @ 51.2V</div>
       </div>
-      <div class="kpi-card kpi-load">
-        <span class="kpi-label">Main Panel Load</span>
-        <strong class="kpi-value" id="kpiLoadKw">0.00 kW</strong>
-        <span class="kpi-sub" id="kpiLoadSub">0.0 A @ 240V</span>
+
+      <!-- 3. Sun Amount -->
+      <div class="ctrl-card">
+        <div class="ctrl-top">
+          <span class="ctrl-label">🌤 Sun Amount</span>
+          <strong id="ctrlSunVal" class="ctrl-big sun-txt">80%</strong>
+        </div>
+        <input type="range" id="sliderSun" min="0" max="100" step="5" value="80" class="full-slider" />
+        <div class="chip-row">
+          <button type="button" class="chip" data-sun="0">Night</button>
+          <button type="button" class="chip" data-sun="35">Cloudy</button>
+          <button type="button" class="chip active" data-sun="80">Sunny</button>
+          <button type="button" class="chip" data-sun="100">Peak</button>
+        </div>
       </div>
-      <div class="kpi-card kpi-time">
-        <span class="kpi-label" id="kpiTimeLabel">Charge / Runtime</span>
-        <strong class="kpi-value" id="kpiTimeVal">--</strong>
-        <span class="kpi-sub" id="kpiTimeSub">Grid: 0.00 kW</span>
+
+      <!-- 4. PV Voltage (12V - 600V) -->
+      <div class="ctrl-card">
+        <div class="ctrl-top">
+          <span class="ctrl-label">⚡ PV Voltage (12V–600V)</span>
+          <strong id="ctrlVoltVal" class="ctrl-big volt-txt">370 V</strong>
+        </div>
+        <input type="range" id="sliderVolt" min="12" max="600" step="1" value="370" class="full-slider" />
+        <div class="chip-row">
+          <button type="button" class="chip" data-v="12">12V</button>
+          <button type="button" class="chip" data-v="48">48V</button>
+          <button type="button" class="chip" data-v="240">240V</button>
+          <button type="button" class="chip" data-v="480">480V</button>
+          <button type="button" class="chip active" id="btnVoltAuto">Auto</button>
+        </div>
       </div>
     </section>
-
-    <!-- Alerts Banner (Simulator Mode) -->
-    <div id="alertsBar" class="sim-only alerts-bar" aria-live="polite"></div>
-
-    <!-- Main Workspace -->
-    <main class="workspace">
-      <!-- Left / Top: Clean Wiring Schematic -->
-      <section class="canvas-panel">
-        <div class="panel-header">
-          <div>
-            <h2 id="diagramTitle">Step-by-Step Wiring Map</h2>
-            <p class="hint" id="diagramHint">Tap any numbered circle (①–⑥) or component to highlight exactly how it connects.</p>
-          </div>
-          <div class="header-right-group">
-            <button type="button" class="btn-small mobile-zoom-btn" id="btnToggleZoom">🔍 Fit Screen</button>
-          </div>
-        </div>
-
-        <div class="mobile-swipe-hint" id="mobileSwipeHint">👆 Swipe diagram left/right · Tap ①–⑥ to follow each hookup step</div>
-
-        <div class="schematic-wrap" id="schematicWrap">
-          <svg id="schematicSvg" viewBox="0 0 1060 580" role="img" aria-label="Real-world solar wiring diagram showing Utility Meter, EG4 GridBOSS, Main Breaker Panel, Appliances, Solar Panels, PV Combiner Box, Solar Shutoff, EG4 FlexBOSS21, and EG4 314Ah Batteries">
-            <defs>
-              <pattern id="gridDots" width="24" height="24" patternUnits="userSpaceOnUse">
-                <circle cx="2" cy="2" r="1" fill="rgba(148, 163, 184, 0.14)" />
-              </pattern>
-              <filter id="glowSolar" x="-20%" y="-20%" width="140%" height="140%">
-                <feGaussianBlur stdDeviation="2.5" result="blur" />
-                <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
-              </filter>
-            </defs>
-
-            <rect x="0" y="0" width="1060" height="580" rx="14" fill="url(#gridDots)" />
-
-            <!-- ==================== WIRING LINES ==================== -->
-            <!-- Step 1: Utility Meter <-> EG4 GridBOSS -->
-            <g class="wire-group" data-step="1">
-              <path id="wireGridBase" class="wire-base" d="M 224 96 L 425 96" />
-              <path id="wireGridFlow" class="wire-flow flow-grid" d="M 224 96 L 425 96" />
-            </g>
-
-            <!-- Step 2: EG4 GridBOSS -> Main Breaker Panel -->
-            <g class="wire-group" data-step="2">
-              <path id="wireFeederBase" class="wire-base" d="M 675 96 L 825 96" />
-              <path id="wireFeederFlow" class="wire-flow flow-load" d="M 675 96 L 825 96" />
-            </g>
-
-            <!-- Step 3: Main Breaker Panel -> House Appliances -->
-            <g class="wire-group" data-step="3">
-              <path id="wireBranchBase" class="wire-base" d="M 930 164 L 930 242" />
-              <path id="wireBranchFlow" class="wire-flow flow-load" d="M 930 164 L 930 242" />
-            </g>
-
-            <!-- Step 4: EG4 314Ah Batteries <-> EG4 FlexBOSS21 -->
-            <g class="wire-group" data-step="4">
-              <path id="wireBattBase" class="wire-base" d="M 550 436 L 550 380" />
-              <path id="wireBattFlow" class="wire-flow flow-batt" d="M 550 436 L 550 380" />
-            </g>
-
-            <!-- Step 5: EG4 FlexBOSS21 <-> EG4 GridBOSS -->
-            <g class="wire-group" data-step="5">
-              <path id="wireInvGbBase" class="wire-base" d="M 550 242 L 550 164" />
-              <path id="wireInvGbFlow" class="wire-flow flow-inv-gb" d="M 550 242 L 550 164" />
-            </g>
-
-            <!-- Step 6: Solar -> Combiner -> Shutoff -> FlexBOSS21 -->
-            <g class="wire-group" data-step="6">
-              <path class="wire-base wire-thin" d="M 200 294 L 236 294" />
-              <path id="wireStr1Flow" class="wire-flow flow-solar wire-thin" d="M 200 294 L 236 294" />
-              <path class="wire-base wire-thin" d="M 200 326 L 236 326" />
-              <path id="wireStr2Flow" class="wire-flow flow-solar wire-thin" d="M 200 326 L 236 326" />
-              <path class="wire-base" d="M 310 310 L 334 310" />
-              <path id="wireCombFlow" class="wire-flow flow-solar" d="M 310 310 L 334 310" />
-              <path id="wireSolarBase" class="wire-base" d="M 404 310 L 425 310" />
-              <path id="wireSolarFlow" class="wire-flow flow-solar" d="M 404 310 L 425 310" />
-            </g>
-
-            <!-- ==================== GUIDE STEP CIRCLES (VISIBLE IN GUIDE MODE) ==================== -->
-            <g class="guide-only">
-              <g class="step-dot" data-step="1" transform="translate(324, 96)">
-                <circle r="17" class="step-dot-bg" />
-                <text y="5" text-anchor="middle" class="step-dot-txt">1</text>
-              </g>
-              <g class="step-dot" data-step="2" transform="translate(750, 96)">
-                <circle r="17" class="step-dot-bg" />
-                <text y="5" text-anchor="middle" class="step-dot-txt">2</text>
-              </g>
-              <g class="step-dot" data-step="3" transform="translate(930, 203)">
-                <circle r="17" class="step-dot-bg" />
-                <text y="5" text-anchor="middle" class="step-dot-txt">3</text>
-              </g>
-              <g class="step-dot" data-step="4" transform="translate(550, 408)">
-                <circle r="17" class="step-dot-bg" />
-                <text y="5" text-anchor="middle" class="step-dot-txt">4</text>
-              </g>
-              <g class="step-dot" data-step="5" transform="translate(550, 203)">
-                <circle r="17" class="step-dot-bg" />
-                <text y="5" text-anchor="middle" class="step-dot-txt">5</text>
-              </g>
-              <g class="step-dot" data-step="6" transform="translate(320, 372)">
-                <circle r="17" class="step-dot-bg" />
-                <text y="5" text-anchor="middle" class="step-dot-txt">6</text>
-              </g>
-            </g>
-
-            <!-- ==================== LIVE SIMULATOR WIRE BADGES (VISIBLE IN SIM MODE) ==================== -->
-            <g class="sim-only">
-              <g class="wire-badge" data-tab="inverter">
-                <text x="324" y="82" text-anchor="middle" class="wire-spec">200A Service</text>
-                <rect x="282" y="104" width="84" height="22" rx="11" class="badge-bg" />
-                <text id="badgeGridFlow" x="324" y="119" text-anchor="middle" class="badge-text">0.00 kW</text>
-              </g>
-              <g class="wire-badge" data-tab="wires">
-                <text x="750" y="82" text-anchor="middle" class="wire-spec">200A Feeder</text>
-                <rect x="708" y="104" width="84" height="22" rx="11" class="badge-bg" />
-                <text id="badgeFeederFlow" x="750" y="119" text-anchor="middle" class="badge-text">0.00 kW</text>
-              </g>
-              <g class="wire-badge" data-tab="loads">
-                <rect x="872" y="192" width="116" height="22" rx="11" class="badge-bg" />
-                <text id="badgeBranchFlow" x="930" y="207" text-anchor="middle" class="badge-text">120/240V · 0A</text>
-              </g>
-              <g class="wire-badge" data-tab="wires">
-                <text id="wireSolarSpec" x="320" y="258" text-anchor="middle" class="wire-spec">PV DC · 10 AWG</text>
-                <rect x="278" y="362" width="84" height="22" rx="11" class="badge-bg" />
-                <text id="badgeSolarFlow" x="320" y="377" text-anchor="middle" class="badge-text">0.00 kW</text>
-              </g>
-              <g class="wire-badge" data-tab="inverter">
-                <rect x="474" y="192" width="152" height="22" rx="11" class="badge-bg" />
-                <text id="badgeInvGbFlow" x="550" y="207" text-anchor="middle" class="badge-text">90A Port · 0.0 kW</text>
-              </g>
-              <g class="wire-badge" data-tab="wires">
-                <rect x="465" y="398" width="170" height="22" rx="11" class="badge-bg" />
-                <text id="badgeBattFlow" x="550" y="413" text-anchor="middle" class="badge-text">2/0 + BMS · 0 A</text>
-              </g>
-            </g>
-
-            <!-- ==================== ROW 1: AC SERVICE BACKBONE ==================== -->
-
-            <!-- NODE 1: UTILITY METER -->
-            <g class="node-card" id="nodeGrid" data-tab="inverter" data-guide-step="1" tabindex="0">
-              <rect x="24" y="28" width="200" height="136" rx="14" class="node-bg" />
-              <rect id="svgGridBar" x="24" y="28" width="200" height="6" rx="3" fill="#c084fc" />
-              <text x="40" y="58" class="node-title">🗼 Utility Meter</text>
-              <g class="guide-only">
-                <text x="40" y="88" class="guide-card-sub">200A Power from Utility</text>
-                <text x="40" y="112" class="guide-card-meta">Feeds into GridBOSS</text>
-                <text x="40" y="134" class="guide-card-wire">Wire: 2/0 Cu or 4/0 Al</text>
-              </g>
-              <g class="sim-only">
-                <text id="svgGridKw" x="40" y="90" class="node-metric grid-text">0.00 kW</text>
-                <text id="svgGridMode" x="40" y="114" class="node-sub">200A Grid Connected</text>
-                <text id="svgGridDetail" x="40" y="136" class="node-drop">Feeds GridBOSS Service In</text>
-              </g>
-            </g>
-
-            <!-- NODE 2: EG4 GRIDBOSS -->
-            <g class="node-card" id="nodeGridboss" data-tab="inverter" data-guide-step="2" tabindex="0">
-              <rect x="425" y="28" width="250" height="136" rx="14" class="node-bg node-gridboss-bg" />
-              <rect id="svgGbTopBar" x="425" y="28" width="250" height="6" rx="3" fill="#06b6d4" />
-              <text x="550" y="58" text-anchor="middle" class="node-title">🔀 EG4 GridBOSS</text>
-              <g class="guide-only">
-                <text x="550" y="86" text-anchor="middle" class="guide-card-sub">200A Smart Service Hub</text>
-                <text x="550" y="110" text-anchor="middle" class="guide-card-meta">Mounts right after Utility Meter</text>
-                <text x="550" y="134" text-anchor="middle" class="guide-card-wire">Combines Grid + FlexBOSS21</text>
-              </g>
-              <g class="sim-only">
-                <text id="svgGbRole" x="550" y="78" text-anchor="middle" class="node-sub">Service Entrance Disconnect &amp; Hub</text>
-                <rect x="441" y="92" width="104" height="26" rx="6" fill="#0f172a" />
-                <text id="svgGbFromInv" x="493" y="109" text-anchor="middle" class="node-pill">Inv: +0.0 kW</text>
-                <rect x="555" y="92" width="104" height="26" rx="6" fill="#0f172a" />
-                <text id="svgGbLoadPort" x="607" y="109" text-anchor="middle" class="node-pill">Panel: 0.0 kW</text>
-                <text id="svgGbStatus" x="550" y="144" text-anchor="middle" class="node-drop">Combines Grid + Inverter → Panel</text>
-              </g>
-            </g>
-
-            <!-- NODE 3: MAIN BREAKER PANEL -->
-            <g class="node-card" id="nodeBreakerPanel" data-tab="loads" data-guide-step="2" tabindex="0">
-              <rect x="825" y="28" width="210" height="136" rx="14" class="node-bg node-panel-bg" />
-              <rect x="825" y="28" width="210" height="6" rx="3" fill="#f59e0b" />
-              <text x="842" y="58" class="node-title">⚡ Main Breaker Panel</text>
-              <g class="guide-only">
-                <text x="842" y="88" class="guide-card-sub">200A House Panel</text>
-                <text x="842" y="112" class="guide-card-meta">Fed from GridBOSS Lugs</text>
-                <text x="842" y="134" class="guide-card-wire">Holds all house breakers</text>
-              </g>
-              <g class="sim-only">
-                <text id="svgPanelAmps" x="842" y="86" class="node-metric load-text">0.0 A</text>
-                <text id="svgPanelSub" x="842" y="108" class="node-sub">200A Main · 120/240V</text>
-                <g id="svgBreakerRows" transform="translate(842, 120)"></g>
-                <text id="svgAcDrop" x="842" y="152" class="node-drop">Feeder drop: 0.2%</text>
-              </g>
-            </g>
-
-            <!-- ==================== ROW 2: SOLAR -> COMBINER -> SHUTOFF -> FLEXBOSS21 ==================== -->
-
-            <!-- NODE 4: SOLAR PANELS -->
-            <g class="node-card" id="nodeSolar" data-tab="solar" data-guide-step="6" tabindex="0">
-              <rect x="24" y="242" width="176" height="138" rx="14" class="node-bg" />
-              <rect x="24" y="242" width="176" height="6" rx="3" fill="#22c55e" />
-              <text x="36" y="268" class="node-title">☀ Solar Panels</text>
-
-              <g class="guide-only">
-                <text x="36" y="298" class="guide-card-sub">Roof / Ground Strings</text>
-                <text x="36" y="322" class="guide-card-meta">Wired in series (10/str)</text>
-                <text x="36" y="346" class="guide-card-wire">10 AWG PV Wire</text>
-              </g>
-
-              <g class="sim-only">
-                <g class="svg-btn" id="svgPanelMinus" role="button" tabindex="0">
-                  <rect x="134" y="253" width="24" height="22" rx="6" class="svg-btn-bg" />
-                  <text x="146" y="268" text-anchor="middle" class="svg-btn-txt">−</text>
-                </g>
-                <g class="svg-btn" id="svgPanelPlus" role="button" tabindex="0">
-                  <rect x="164" y="253" width="24" height="22" rx="6" class="svg-btn-bg" />
-                  <text x="176" y="268" text-anchor="middle" class="svg-btn-txt">+</text>
-                </g>
-                <text id="svgSolarWatts" x="36" y="298" class="node-metric solar-text">0.00 kW</text>
-                <text id="svgSolarMeta" x="36" y="318" class="node-sub">20 × 400W (8.0 kW)</text>
-                <text id="svgSolarVolt" x="36" y="336" class="node-sub">370V · 17.3A</text>
-                <g id="svgPanelMiniGrid" transform="translate(36, 346)"></g>
-                <text id="svgSolarDrop" x="36" y="372" class="node-drop">Drop: 0.5%</text>
-              </g>
-            </g>
-
-            <!-- NODE 4B: PV COMBINER BOX -->
-            <g class="node-card" id="nodeCombiner" data-tab="solar" data-guide-step="6" tabindex="0">
-              <rect x="236" y="270" width="74" height="80" rx="10" class="node-bg node-inline-bg" />
-              <rect x="236" y="270" width="74" height="5" rx="2.5" fill="#22c55e" />
-              <text x="273" y="293" text-anchor="middle" class="inline-title">PV</text>
-              <text x="273" y="307" text-anchor="middle" class="inline-title">Combiner</text>
-              <text id="svgCombinerStrings" x="273" y="325" text-anchor="middle" class="inline-sub">2 Strings</text>
-              <text x="273" y="340" text-anchor="middle" class="inline-sub">Fuse+SPD</text>
-            </g>
-
-            <!-- NODE 4C: SOLAR SHUTOFF -->
-            <g class="node-card" id="nodeShutoff" data-tab="solar" data-guide-step="6" tabindex="0" title="Click to toggle Solar DC Shutoff ON/OFF in Simulator">
-              <rect id="svgShutoffRect" x="334" y="270" width="70" height="80" rx="10" class="node-bg node-shutoff-on" />
-              <rect id="svgShutoffBar" x="334" y="270" width="70" height="5" rx="2.5" fill="#ef4444" />
-              <text x="369" y="293" text-anchor="middle" class="inline-title">Solar</text>
-              <text x="369" y="307" text-anchor="middle" class="inline-title">Shutoff</text>
-              <rect id="svgShutoffPillBg" x="346" y="315" width="46" height="18" rx="9" fill="#16a34a" />
-              <text id="svgShutoffState" x="369" y="328" text-anchor="middle" class="shutoff-pill-txt">ON</text>
-              <text x="369" y="344" text-anchor="middle" class="inline-sub">DC / RSD</text>
-            </g>
-
-            <!-- NODE 5: EG4 FLEXBOSS21 -->
-            <g class="node-card" id="nodeInverter" data-tab="inverter" data-guide-step="5" tabindex="0">
-              <rect x="425" y="242" width="250" height="138" rx="14" class="node-bg node-inverter-bg" />
-              <rect x="425" y="242" width="250" height="6" rx="3" fill="#a855f7" />
-              <text id="svgInvName" x="550" y="270" text-anchor="middle" class="node-title">⚡ EG4 FlexBOSS21</text>
-              <g class="guide-only">
-                <text x="550" y="298" text-anchor="middle" class="guide-card-sub">Hybrid Inverter (Brains)</text>
-                <text x="550" y="322" text-anchor="middle" class="guide-card-meta">PV &amp; Batteries plug in bottom</text>
-                <text x="550" y="346" text-anchor="middle" class="guide-card-wire">90A AC goes up to GridBOSS</text>
-              </g>
-              <g class="sim-only">
-                <text id="svgInvSub" x="550" y="290" text-anchor="middle" class="node-sub">Hybrid Inverter · 21kW PV / 16kW AC</text>
-                <rect x="441" y="304" width="104" height="26" rx="6" fill="#0f172a" />
-                <text id="svgInvPvCap" x="493" y="321" text-anchor="middle" class="node-pill">PV: 0 / 21kW</text>
-                <rect x="555" y="304" width="104" height="26" rx="6" fill="#0f172a" />
-                <text id="svgInvMpptVolt" x="607" y="321" text-anchor="middle" class="node-pill">MPPT: 370V</text>
-                <text id="svgInvEff" x="550" y="358" text-anchor="middle" class="node-drop">DC→AC Inverter · 3 MPPTs · 96% Eff</text>
-              </g>
-            </g>
-
-            <!-- NODE 6: HOUSE APPLIANCES -->
-            <g class="node-card" id="nodeLoads" data-tab="loads" data-guide-step="3" tabindex="0">
-              <rect x="825" y="242" width="210" height="138" rx="14" class="node-bg" />
-              <rect x="825" y="242" width="210" height="6" rx="3" fill="#fb923c" />
-              <text x="842" y="270" class="node-title">🏠 House Loads</text>
-              <g class="guide-only">
-                <text x="842" y="298" class="guide-card-sub">3× Mini Split A/Cs</text>
-                <text x="842" y="322" class="guide-card-meta">Lights, Fridge, Dryer, Oven</text>
-                <text x="842" y="346" class="guide-card-wire">15A–50A Panel Breakers</text>
-              </g>
-              <g class="sim-only">
-                <text id="svgLoadKw" x="842" y="300" class="node-metric load-text">0.00 kW</text>
-                <text id="svgLoadCount" x="842" y="322" class="node-sub">6 appliances running</text>
-                <rect x="842" y="336" width="176" height="14" rx="7" fill="#1e293b" stroke="#334155" />
-                <rect id="svgLoadBar" x="842" y="336" width="40" height="14" rx="7" fill="#22c55e" />
-                <text id="svgLoadPct" x="930" y="347" text-anchor="middle" class="soc-label">28% inv</text>
-                <text x="842" y="368" class="node-drop">Click to toggle appliances</text>
-              </g>
-            </g>
-
-            <!-- ==================== ROW 3: BATTERY BANK ==================== -->
-
-            <!-- NODE 7: EG4 314Ah WALLMOUNT BATTERIES -->
-            <g class="node-card" id="nodeBattery" data-tab="battery" data-guide-step="4" tabindex="0">
-              <rect x="385" y="436" width="330" height="114" rx="14" class="node-bg" />
-              <rect x="385" y="436" width="330" height="6" rx="3" fill="#38bdf8" />
-              <text x="402" y="462" class="node-title">🔋 EG4 314Ah WallMount Bank</text>
-
-              <g class="guide-only">
-                <text x="402" y="490" class="guide-card-sub">51.2V LiFePO4 Batteries (Parallel)</text>
-                <text x="402" y="514" class="guide-card-meta">Connects straight up to FlexBOSS21</text>
-                <text x="402" y="534" class="guide-card-wire">Wire: 2/0 AWG Pos/Neg + RJ45 BMS Cable</text>
-              </g>
-
-              <g class="sim-only">
-                <g class="svg-btn" id="svgBattMinus" role="button" tabindex="0">
-                  <rect x="645" y="447" width="26" height="22" rx="6" class="svg-btn-bg" />
-                  <text x="658" y="462" text-anchor="middle" class="svg-btn-txt">−</text>
-                </g>
-                <g class="svg-btn" id="svgBattPlus" role="button" tabindex="0">
-                  <rect x="677" y="447" width="26" height="22" rx="6" class="svg-btn-bg" />
-                  <text x="690" y="462" text-anchor="middle" class="svg-btn-txt">+</text>
-                </g>
-                <text id="svgBattKw" x="402" y="492" class="node-metric batt-text">+0.00 kW</text>
-                <text id="svgBattMeta" x="532" y="488" class="node-sub">2 × 16.1 kWh (32.2 kWh)</text>
-                <g id="svgBattMiniGrid" transform="translate(532, 496)"></g>
-                <rect x="402" y="518" width="160" height="16" rx="8" fill="#1e293b" stroke="#334155" />
-                <rect id="svgSocFill" x="402" y="518" width="96" height="16" rx="8" fill="#38bdf8" />
-                <text id="svgSocText" x="482" y="530" text-anchor="middle" class="soc-label">60% SoC</text>
-                <text id="svgBattTime" x="574" y="530" class="node-drop">Full in --</text>
-              </g>
-            </g>
-          </svg>
-        </div>
-      </section>
-
-      <!-- ==================== RIGHT PANEL (GUIDE MODE): CALM STEP-BY-STEP CARD ==================== -->
-      <aside class="guide-panel guide-only" aria-label="Step-by-Step Hookup Guide">
-        <div class="guide-step-pills" id="guideStepPills">
-          <button type="button" class="step-pill active" data-step="1">1</button>
-          <button type="button" class="step-pill" data-step="2">2</button>
-          <button type="button" class="step-pill" data-step="3">3</button>
-          <button type="button" class="step-pill" data-step="4">4</button>
-          <button type="button" class="step-pill" data-step="5">5</button>
-          <button type="button" class="step-pill" data-step="6">6</button>
-        </div>
-
-        <div class="guide-card-body">
-          <div class="guide-step-kicker" id="guideStepKicker">STEP 1 OF 6 · AC SERVICE</div>
-          <h3 class="guide-step-title" id="guideStepTitle">Utility Meter → EG4 GridBOSS</h3>
-
-          <div class="guide-route-box">
-            <div class="route-row">
-              <span class="route-label">FROM</span>
-              <strong id="guideFrom">Utility Meter (200A Output)</strong>
-            </div>
-            <div class="route-arrow">↓</div>
-            <div class="route-row">
-              <span class="route-label">TO</span>
-              <strong id="guideTo">EG4 GridBOSS — Top Grid / Service Lugs</strong>
-            </div>
-          </div>
-
-          <div class="guide-wire-box">
-            <div class="spec-row"><span>Wire Needed</span><strong id="guideWire">2/0 AWG Copper (or 4/0 Al)</strong></div>
-            <div class="spec-row"><span>Breaker / Rating</span><strong id="guideBreaker">200A Main Service Breaker</strong></div>
-          </div>
-
-          <div class="guide-checklist-wrap">
-            <h4>How to Connect It</h4>
-            <ul id="guideBullets" class="guide-bullets"></ul>
-          </div>
-
-          <div class="guide-safety" id="guideSafety"></div>
-
-          <label class="done-checkbox">
-            <input type="checkbox" id="guideStepDoneCheck" />
-            <span>Mark Step Done (saved on your phone)</span>
-          </label>
-        </div>
-
-        <div class="guide-nav-footer">
-          <button type="button" class="btn-nav" id="btnPrevStep">← Prev Step</button>
-          <span class="guide-progress-txt" id="guideProgressTxt">0 / 6 done</span>
-          <button type="button" class="btn-nav btn-nav-primary" id="btnNextStep">Next Step →</button>
-        </div>
-      </aside>
-
-      <!-- ==================== RIGHT PANEL (SIMULATOR MODE): FULL INSPECTOR ==================== -->
-      <aside class="inspector-panel sim-only">
-        <nav class="tab-bar" role="tablist">
-          <button type="button" class="tab-btn active" data-tab="solar">☀ Solar</button>
-          <button type="button" class="tab-btn" data-tab="inverter">⚡ Hub</button>
-          <button type="button" class="tab-btn" data-tab="battery">🔋 Batt</button>
-          <button type="button" class="tab-btn" data-tab="loads">🏠 Panel</button>
-          <button type="button" class="tab-btn" data-tab="wires">🔌 Wires</button>
-        </nav>
-
-        <div class="tab-content-wrap">
-          <!-- TAB: SOLAR + 12V-600V VOLTAGE -->
-          <div class="tab-pane active" id="tab-solar">
-            <h3>Solar Array &amp; Voltage</h3>
-
-            <div class="field-group">
-              <label for="panelModel">Panel Size</label>
-              <select id="panelModel">
-                <option value="400">400W Panel (37V Vmp / 45V Voc / 10.8A)</option>
-                <option value="450">450W Bifacial (41V Vmp / 49.5V Voc / 11.0A)</option>
-                <option value="550">550W Large (42V Vmp / 50V Voc / 13.1A)</option>
-              </select>
-            </div>
-
-            <div class="field-row">
-              <div class="field-group">
-                <label for="panelsPerString">Panels / String (Series)</label>
-                <div class="stepper">
-                  <button type="button" class="step-btn" data-target="panelsPerString" data-delta="-1">−</button>
-                  <input type="number" id="panelsPerString" min="1" max="16" value="10" />
-                  <button type="button" class="step-btn" data-target="panelsPerString" data-delta="1">+</button>
-                </div>
-              </div>
-              <div class="field-group">
-                <label for="stringCount">Strings (Parallel)</label>
-                <div class="stepper">
-                  <button type="button" class="step-btn" data-target="stringCount" data-delta="-1">−</button>
-                  <input type="number" id="stringCount" min="1" max="8" value="2" />
-                  <button type="button" class="step-btn" data-target="stringCount" data-delta="1">+</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="voltage-box">
-              <div class="voltage-box-head">
-                <label for="pvVoltageSlider">PV / DC Voltage (12V – 600V)</label>
-                <span id="voltageModeBadge" class="v-badge v-badge-auto">Auto</span>
-              </div>
-              <div class="voltage-slider-row">
-                <input type="range" id="pvVoltageSlider" min="12" max="600" step="1" value="370" />
-                <input type="number" id="pvVoltageInput" min="12" max="600" value="370" class="v-num-input" aria-label="PV Voltage" />
-                <span class="v-unit">V</span>
-              </div>
-              <div class="voltage-presets">
-                <button type="button" class="v-chip" data-v="12">12V</button>
-                <button type="button" class="v-chip" data-v="24">24V</button>
-                <button type="button" class="v-chip" data-v="48">48V</button>
-                <button type="button" class="v-chip" data-v="120">120V</button>
-                <button type="button" class="v-chip" data-v="240">240V</button>
-                <button type="button" class="v-chip" data-v="360">360V</button>
-                <button type="button" class="v-chip" data-v="480">480V</button>
-                <button type="button" class="v-chip" data-v="600">600V</button>
-                <button type="button" class="v-chip v-chip-auto active" id="btnVoltageAuto">Auto</button>
-              </div>
-            </div>
-
-            <div class="field-group">
-              <label for="peakSunHours">
-                Peak Sun Hours / Day
-                <strong id="peakSunHoursVal">5.0 hrs</strong>
-              </label>
-              <input type="range" id="peakSunHours" min="2" max="8" step="0.5" value="5" />
-            </div>
-
-            <div class="spec-box">
-              <div class="spec-row"><span>Total Panels / STC Size</span><strong id="specTotalPanels">20 (8.0 kW)</strong></div>
-              <div class="spec-row"><span>Operating Voltage / Voc</span><strong id="specStringVolt">370V / 450V</strong></div>
-              <div class="spec-row"><span>Live DC Current</span><strong id="specTotalImp">17.3 A</strong></div>
-              <div class="spec-row"><span>Est. Daily Harvest</span><strong id="specDailyKwh">34.0 kWh / day</strong></div>
-            </div>
-          </div>
-
-          <!-- TAB: INVERTER & GRIDBOSS -->
-          <div class="tab-pane" id="tab-inverter">
-            <h3>Inverter &amp; GridBOSS Hub</h3>
-
-            <div class="field-group">
-              <label for="inverterModel">Inverter Model</label>
-              <select id="inverterModel">
-                <option value="flexboss21">EG4 FlexBOSS21 (21kW PV / 16kW AC)</option>
-                <option value="flexboss18">EG4 FlexBOSS18 (18kW PV / 13kW AC)</option>
-                <option value="18kpv">EG4 18kPV All-in-One (18kW PV / 12kW AC)</option>
-                <option value="solark15k">Sol-Ark 15K (15kW PV / 15kW AC)</option>
-              </select>
-            </div>
-
-            <div class="field-group" id="gridbossToggleGroup">
-              <label class="checkbox-row">
-                <input type="checkbox" id="useGridboss" checked />
-                <span>Include EG4 GridBOSS (200A whole-home hub)</span>
-              </label>
-            </div>
-
-            <div class="field-group">
-              <label class="checkbox-row">
-                <input type="checkbox" id="allowGridExport" checked />
-                <span>Allow Net Metering (Export surplus to utility)</span>
-              </label>
-            </div>
-
-            <div class="field-group">
-              <label class="checkbox-row">
-                <input type="checkbox" id="allowGridCharge" />
-                <span>Allow Grid to Charge Battery</span>
-              </label>
-            </div>
-
-            <div class="spec-box">
-              <div class="spec-row"><span>Max Usable PV</span><strong id="invSpecPv">21 kW</strong></div>
-              <div class="spec-row"><span>MPPT Range / Max DC</span><strong id="invSpecVoc">120–440V (600V)</strong></div>
-              <div class="spec-row"><span>AC Output (w/ Solar / Batt)</span><strong id="invSpecAcPv">16 kW / 12 kW</strong></div>
-              <div class="spec-row"><span>Max Battery Rate</span><strong id="invSpecBattAmp">250 A (12.8 kW)</strong></div>
-              <div class="spec-row"><span>Service Bypass</span><strong id="invSpecBypass">200 A (GridBOSS)</strong></div>
-            </div>
-            <p class="note-text" id="invNotes"></p>
-          </div>
-
-          <!-- TAB: BATTERY -->
-          <div class="tab-pane" id="tab-battery">
-            <h3>EG4 Battery Bank (51.2V)</h3>
-
-            <div class="field-group">
-              <label for="batteryModel">Battery Model</label>
-              <select id="batteryModel">
-                <option value="wallmount314" selected>EG4 314Ah Indoor WallMount (16.1 kWh · 200A)</option>
-                <option value="wallmount14">EG4 280Ah Indoor WallMount (14.3 kWh · 200A)</option>
-                <option value="rack5">EG4 Server Rack 5.12 kWh (100Ah · 100A)</option>
-              </select>
-            </div>
-
-            <div class="field-group">
-              <label for="batteryCount">Number of Battery Packs</label>
-              <div class="stepper">
-                <button type="button" class="step-btn" data-target="batteryCount" data-delta="-1">−</button>
-                <input type="number" id="batteryCount" min="1" max="16" value="2" />
-                <button type="button" class="step-btn" data-target="batteryCount" data-delta="1">+</button>
-              </div>
-            </div>
-
-            <div class="field-group">
-              <label for="socSlider">
-                Battery State of Charge (SoC)
-                <strong id="socSliderVal">60%</strong>
-              </label>
-              <input type="range" id="socSlider" min="10" max="100" value="60" />
-            </div>
-
-            <div class="spec-box">
-              <div class="spec-row"><span>Total Capacity</span><strong id="specBattTotalKwh">32.2 kWh (628 Ah)</strong></div>
-              <div class="spec-row"><span>Usable (20%–100%)</span><strong id="specBattUsable">25.7 kWh</strong></div>
-              <div class="spec-row"><span>Max Charge Limit</span><strong id="specBattEffLimit">250 A (12.8 kW)</strong></div>
-              <div class="spec-row"><span>Live Flow</span><strong id="specBattLive">0 A (0.00 kW)</strong></div>
-              <div class="spec-row"><span>No-Sun Backup Runtime</span><strong id="specBattRuntime">--</strong></div>
-            </div>
-          </div>
-
-          <!-- TAB: MAIN BREAKER PANEL & APPLIANCES -->
-          <div class="tab-pane" id="tab-loads">
-            <div class="loads-header">
-              <h3>Main Breaker Panel Loads</h3>
-              <button type="button" class="btn-small" id="btnAllLoadsOff">All Off</button>
-            </div>
-            <p class="hint">Each appliance runs off a breaker in your 200A Main Panel.</p>
-
-            <div id="applianceList" class="appliance-list"></div>
-
-            <form id="customApplianceForm" class="custom-app-form">
-              <h4>Add Custom Breaker Load</h4>
-              <div class="custom-form-grid">
-                <input type="text" id="customAppName" placeholder="Name (e.g. Workshop)" required />
-                <input type="number" id="customAppWatts" placeholder="Watts" min="10" max="15000" required />
-                <select id="customAppVolts">
-                  <option value="120">120V</option>
-                  <option value="240">240V</option>
-                </select>
-                <button type="submit" class="btn-primary">Add</button>
-              </div>
-            </form>
-          </div>
-
-          <!-- TAB: WIRES & VOLTAGE DROP -->
-          <div class="tab-pane" id="tab-wires">
-            <h3>Wire Runs &amp; Voltage Drop</h3>
-            <p class="hint">Check wire gauge &amp; length for each hookup run (one-way feet).</p>
-
-            <div class="wire-card">
-              <div class="wire-card-head">
-                <strong>1. Solar Panels → FlexBOSS21 (DC)</strong>
-                <span class="drop-pill" id="pvDropPill">0.0%</span>
-              </div>
-              <div class="wire-inputs">
-                <label>Length (ft)
-                  <input type="number" id="pvWireLen" min="5" max="1000" value="80" />
-                </label>
-                <label>Gauge
-                  <select id="pvWireAwg">
-                    <option value="12">12 AWG</option>
-                    <option value="10" selected>10 AWG</option>
-                    <option value="8">8 AWG</option>
-                    <option value="6">6 AWG</option>
-                    <option value="4">4 AWG</option>
-                    <option value="2">2 AWG</option>
-                    <option value="2/0">2/0 AWG</option>
-                    <option value="4/0">4/0 AWG</option>
-                  </select>
-                </label>
-                <label>Metal
-                  <select id="pvWireMat">
-                    <option value="cu" selected>Copper</option>
-                    <option value="al">Aluminum</option>
-                  </select>
-                </label>
-              </div>
-              <div class="wire-stats" id="pvWireStats">0.0 V drop · 0 W lost</div>
-            </div>
-
-            <div class="wire-card">
-              <div class="wire-card-head">
-                <strong>2. EG4 314Ah Bank → FlexBOSS21 (51.2V)</strong>
-                <span class="drop-pill" id="battDropPill">0.0%</span>
-              </div>
-              <div class="wire-inputs">
-                <label>Length (ft)
-                  <input type="number" id="battWireLen" min="1" max="100" value="6" />
-                </label>
-                <label>Gauge
-                  <select id="battWireAwg">
-                    <option value="2">2 AWG</option>
-                    <option value="1/0">1/0 AWG</option>
-                    <option value="2/0" selected>2/0 AWG</option>
-                    <option value="4/0">4/0 AWG</option>
-                  </select>
-                </label>
-                <label>Metal
-                  <select id="battWireMat">
-                    <option value="cu" selected>Copper</option>
-                    <option value="al">Aluminum</option>
-                  </select>
-                </label>
-              </div>
-              <div class="wire-stats" id="battWireStats">0.0 V drop · 0 W lost</div>
-            </div>
-
-            <div class="wire-card">
-              <div class="wire-card-head">
-                <strong>3. GridBOSS → Main Breaker Panel (240V)</strong>
-                <span class="drop-pill" id="acDropPill">0.0%</span>
-              </div>
-              <div class="wire-inputs">
-                <label>Length (ft)
-                  <input type="number" id="acWireLen" min="5" max="500" value="40" />
-                </label>
-                <label>Gauge
-                  <select id="acWireAwg">
-                    <option value="6">6 AWG</option>
-                    <option value="4">4 AWG</option>
-                    <option value="2">2 AWG</option>
-                    <option value="1/0">1/0 AWG</option>
-                    <option value="2/0" selected>2/0 AWG</option>
-                    <option value="4/0">4/0 AWG</option>
-                  </select>
-                </label>
-                <label>Metal
-                  <select id="acWireMat">
-                    <option value="cu" selected>Copper</option>
-                    <option value="al">Aluminum</option>
-                  </select>
-                </label>
-              </div>
-              <div class="wire-stats" id="acWireStats">0.0 V drop · 0 W lost</div>
-            </div>
-
-            <div class="drop-legend">
-              <span class="pill-ok">&lt; 2% Optimal</span>
-              <span class="pill-warn">2–3% Acceptable</span>
-              <span class="pill-bad">&gt; 3% Upsize Wire</span>
-            </div>
-          </div>
-        </div>
-      </aside>
-    </main>
   </div>
 
   <script src="app.js"></script>
