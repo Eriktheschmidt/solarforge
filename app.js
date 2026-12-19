@@ -109,17 +109,104 @@ const BATTERIES = {
   }
 };
 
-const HOOKUP_TIPS = {
-  nodeSolar: "Solar panels wire in series strings (e.g. 10 panels = ~370V DC). Each string runs in 10 AWG PV wire down to your PV Combiner Box (or directly to separate MPPTs on FlexBOSS21).",
-  nodeCombiner: "PV Combiner Box links multiple solar strings together in parallel, protects each string with its own DC fuse/breaker, and includes a DC Surge Protector (SPD). Note: With FlexBOSS21's 3 MPPTs, 2 strings can also land directly on MPPT 1 & MPPT 2 without combining!",
-  nodeShutoff: "Solar Shutoff (DC Disconnect + Rapid Shutdown E-Stop): Required by code (NEC 690.12) so you or firefighters can instantly kill DC power from the roof. Click this box on the diagram to test shutting off solar power!",
-  nodeBattery: "EG4 314Ah WallMount batteries connect to the FlexBOSS21's 48V/51.2V DC terminals with 2/0 AWG positive & negative cables plus the RJ45 BMS communication cable. Multiple packs daisy-chain in parallel.",
-  nodeInverter: "The FlexBOSS21 mounts near your batteries & GridBOSS. Solar DC and Battery DC plug into the bottom, and its 240V AC output wires into the GridBOSS's 90A Hybrid Inverter breaker.",
-  nodeGridboss: "The EG4 GridBOSS installs right after your Utility Meter as your 200A service entrance hub. It safely combines Grid power + FlexBOSS21 power and sends 200A to your house's Main Breaker Panel.",
-  nodeGrid: "Your Utility Meter feeds 200A split-phase (120/240V) service directly into the top Service Entrance lugs of the EG4 GridBOSS (2/0 AWG copper or 4/0 AWG aluminum).",
-  nodeBreakerPanel: "Your house's 200A Main Breaker Panel receives its 200A feeder from the GridBOSS Backed-Up Loads lugs. Every house circuit breaker (3× Mini Splits, Dryer, Lights, etc.) stays right inside this panel!",
-  nodeLoads: "Each appliance runs off its own 15A–50A breaker inside the Main Breaker Panel. During a grid outage, GridBOSS automatically disconnects the utility so FlexBOSS21 + Batteries keep your house running."
-};
+const GUIDE_STEPS = [
+  {
+    step: 1,
+    kicker: "STEP 1 OF 6 · UTILITY SERVICE",
+    title: "Utility Meter → EG4 GridBOSS",
+    from: "Utility Meter (200A Output Lugs)",
+    to: "EG4 GridBOSS — Top Grid / Service Entrance Lugs",
+    wire: "2/0 AWG Copper (or 4/0 AWG Aluminum)",
+    breaker: "200A Main Service Disconnect (inside GridBOSS)",
+    nodes: ["nodeGrid", "nodeGridboss"],
+    bullets: [
+      "The EG4 GridBOSS installs right after your Utility Meter and becomes your new 200A service entrance disconnect.",
+      "Run L1, L2, and Neutral from the Utility Meter into the top Grid / Service lugs of the GridBOSS.",
+      "Bond your Grounding Electrode Conductor (ground rods) and neutral-to-ground bond inside GridBOSS (since it is the first means of disconnect)."
+    ],
+    safety: "⚠️ Have your utility pull the meter (or hire a licensed electrician) before touching live 200A service entrance wires."
+  },
+  {
+    step: 2,
+    kicker: "STEP 2 OF 6 · HOUSE FEEDER",
+    title: "EG4 GridBOSS → Main Breaker Panel",
+    from: "EG4 GridBOSS — Backed-Up Loads Lugs (200A)",
+    to: "200A Main Breaker Panel — Main Lugs / Main Breaker",
+    wire: "2/0 AWG Copper (or 4/0 AWG Aluminum) — 4-Wire (L1, L2, N, G)",
+    breaker: "200A Feeder (Backed-Up Whole Home)",
+    nodes: ["nodeGridboss", "nodeBreakerPanel"],
+    bullets: [
+      "Connect L1, L2, Neutral, and Equipment Ground from GridBOSS Backed-Up Loads lugs to your house's 200A Main Breaker Panel.",
+      "Important: Because GridBOSS is now the service disconnect, your Main Breaker Panel becomes a subpanel — keep Neutral and Ground SEPARATED inside the Main Panel.",
+      "This lets GridBOSS seamlessly keep your entire breaker panel powered during a grid outage."
+    ],
+    safety: "⚠️ Remove the green bonding screw in the Main Breaker Panel so neutral and ground are only bonded at one point (inside GridBOSS)."
+  },
+  {
+    step: 3,
+    kicker: "STEP 3 OF 6 · HOUSE CIRCUITS",
+    title: "Main Breaker Panel → House Appliances",
+    from: "200A Main Breaker Panel — Branch Circuit Breakers",
+    to: "3× Mini Split A/Cs, Lights, Fridge, Dryer, Oven",
+    wire: "12 AWG (20A) · 10 AWG (30A) · 6 AWG (50A)",
+    breaker: "3× 20A 240V (Mini Splits) + 15A–50A House Breakers",
+    nodes: ["nodeBreakerPanel", "nodeLoads"],
+    bullets: [
+      "Each of your 3 Mini Split A/Cs gets its own dedicated 20A 2-pole (240V) breaker and an outdoor AC disconnect whip.",
+      "Standard lights, outlets, and fridge stay on their normal 15A/20A 120V breakers inside the Main Breaker Panel.",
+      "Optional later: Very heavy loads (like an EV charger or dryer) can be moved to GridBOSS Smart Load ports so they auto-shed during an outage."
+    ],
+    safety: "💡 Tip: Switch to ⚡ Simulator mode anytime to test turning on all 3 Mini Splits + Dryer + Oven off-grid."
+  },
+  {
+    step: 4,
+    kicker: "STEP 4 OF 6 · BATTERY STORAGE",
+    title: "EG4 314Ah Batteries → EG4 FlexBOSS21",
+    from: "EG4 314Ah WallMount Batteries (51.2V + / − & BMS Port)",
+    to: "EG4 FlexBOSS21 — Bottom Battery + / − Terminals & CAN Port",
+    wire: "2/0 AWG Pos/Neg Battery Cables + RJ45 BMS Comms Cable",
+    breaker: "Built-in 200A DC Breaker on each WallMount Battery",
+    nodes: ["nodeBattery", "nodeInverter"],
+    bullets: [
+      "Keep all battery breakers OFF while bolting down cables.",
+      "Connect Red (+) to (+) and Black (−) to (−) using the 2/0 AWG cables. If installing 2+ WallMount batteries, parallel them side-by-side with the included bus/parallel kit.",
+      "Plug the RJ45 BMS communication cable from the master battery into the FlexBOSS21 Battery CAN port so the inverter reads exact State of Charge (%)."
+    ],
+    safety: "⚠️ Always connect Batteries BEFORE turning on Solar PV! Double-check polarity (+ to +, − to −) with a multimeter before closing the battery breaker."
+  },
+  {
+    step: 5,
+    kicker: "STEP 5 OF 6 · INVERTER TO HUB",
+    title: "EG4 FlexBOSS21 → EG4 GridBOSS",
+    from: "EG4 FlexBOSS21 — AC Grid / Load Output Terminals",
+    to: "EG4 GridBOSS — Hybrid Inverter Port (90A Breaker)",
+    wire: "3 AWG or 2 AWG Copper (L1, L2, Neutral, Ground)",
+    breaker: "90A 2-Pole Breaker (Hybrid Inverter Port in GridBOSS)",
+    nodes: ["nodeInverter", "nodeGridboss"],
+    bullets: [
+      "This single 240V AC conduit link is how FlexBOSS21 sends solar/battery power up into GridBOSS (and how GridBOSS sends utility power down if you ever grid-charge).",
+      "Land L1, L2, Neutral, and Ground from the FlexBOSS21 AC terminals into the 90A Hybrid Inverter breaker inside the GridBOSS.",
+      "Also run the low-voltage communications cable between FlexBOSS21 and GridBOSS so they coordinate automatic outage transfer."
+    ],
+    safety: "⚠️ Keep the 90A breaker in GridBOSS OFF until all AC and battery connections are double-checked and torqued to spec."
+  },
+  {
+    step: 6,
+    kicker: "STEP 6 OF 6 · SOLAR ARRAY (LAST!)",
+    title: "Solar Panels → Combiner → Shutoff → FlexBOSS21",
+    from: "Solar Panel Strings (e.g., 2 Strings of 10 Panels)",
+    to: "PV Combiner Box → Solar Shutoff → FlexBOSS21 MPPT 1–3",
+    wire: "10 AWG PV Wire (Red + / Black −) in Conduit",
+    breaker: "DC Fuses/Breakers + DC Surge Protector + Rapid Shutdown E-Stop",
+    nodes: ["nodeSolar", "nodeCombiner", "nodeShutoff", "nodeInverter"],
+    bullets: [
+      "Wire panels in series (Red + of panel 1 to Black − of panel 2) to build each string (~350V–420V DC, well below the 600V max).",
+      "Run your strings into the PV Combiner Box (or land 2 separate strings directly onto FlexBOSS21 MPPT 1 and MPPT 2).",
+      "Pass through your Solar Shutoff (DC Disconnect) and mount the red Rapid Shutdown (E-Stop) button outside near your meter/GridBOSS so roof power can be killed in 30 seconds."
+    ],
+    safety: "⚠️ High-voltage DC (350V–500V) is live whenever sunlight hits the panels! Leave the Solar Shutoff OFF until every wire is landed, and verify polarity before plugging into MPPTs."
+  }
+];
 
 const WIRE_RESISTANCE = {
   cu: {
@@ -146,7 +233,28 @@ const WIRE_RESISTANCE = {
   }
 };
 
+function loadSavedDoneSteps() {
+  try {
+    const raw = localStorage.getItem("solarforge_done_steps");
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveDoneSteps(arr) {
+  try {
+    localStorage.setItem("solarforge_done_steps", JSON.stringify(arr));
+  } catch {
+    // Ignore storage errors in private mode
+  }
+}
+
 const state = {
+  mode: "guide", // "guide" (default calm hookup guide) or "sim" (live power simulator)
+  guideStep: 1,
+  doneSteps: loadSavedDoneSteps(),
+
   sunPercent: 80,
   peakSunHours: 5.0,
   solarShutoffActive: false, // false = ON (normal live solar), true = OFF (shutoff tripped)
@@ -708,6 +816,81 @@ function render() {
     m.acDrop,
     `${m.acDrop.vDrop.toFixed(2)}V drop at ${m.loadAmps240.toFixed(1)}A · ${m.acDrop.wLoss.toFixed(0)}W lost`
   );
+
+  // Guide mode rendering
+  renderGuide();
+}
+
+function renderGuide() {
+  const stepData = GUIDE_STEPS.find((s) => s.step === state.guideStep) || GUIDE_STEPS[0];
+  const isDone = state.doneSteps.includes(stepData.step);
+
+  // Update body mode class & mode buttons
+  document.body.classList.toggle("mode-guide", state.mode === "guide");
+  document.body.classList.toggle("mode-sim", state.mode === "sim");
+  $("btnModeGuide").classList.toggle("active", state.mode === "guide");
+  $("btnModeSim").classList.toggle("active", state.mode === "sim");
+
+  if (state.mode === "guide") {
+    $("diagramTitle").textContent = "Step-by-Step Wiring Map";
+    $("diagramHint").textContent = "Tap any numbered circle (①–⑥) or component to highlight exactly how it connects.";
+    $("mobileSwipeHint").textContent = "👆 Swipe diagram left/right · Tap ①–⑥ to follow each hookup step";
+  } else {
+    $("diagramTitle").textContent = "Live Power Flow Simulator";
+    $("diagramHint").textContent = "Use + / − on Solar or Batteries, or tap Solar Shutoff to test live backup routing.";
+    $("mobileSwipeHint").textContent = "👆 Swipe diagram left/right · Tap any box to edit · Tap Solar Shutoff to test";
+  }
+
+  // Highlight active step's nodes & wire in Guide Mode
+  document.querySelectorAll(".node-card").forEach((n) => {
+    if (state.mode === "guide") {
+      const inStep = stepData.nodes.includes(n.id);
+      n.classList.toggle("guide-focus", inStep);
+      n.classList.toggle("guide-dimmed", !inStep);
+    } else {
+      n.classList.remove("guide-focus", "guide-dimmed");
+    }
+  });
+
+  document.querySelectorAll(".wire-group").forEach((wg) => {
+    if (state.mode === "guide") {
+      const isActiveWire = Number(wg.dataset.step) === stepData.step;
+      wg.classList.toggle("guide-focus", isActiveWire);
+      wg.classList.toggle("guide-dimmed", !isActiveWire);
+    } else {
+      wg.classList.remove("guide-focus", "guide-dimmed");
+    }
+  });
+
+  document.querySelectorAll(".step-dot").forEach((dot) => {
+    const sNum = Number(dot.dataset.step);
+    const done = state.doneSteps.includes(sNum);
+    dot.classList.toggle("active-step", sNum === stepData.step);
+    dot.classList.toggle("done-step", done);
+    dot.querySelector(".step-dot-txt").textContent = done ? "✓" : String(sNum);
+  });
+
+  document.querySelectorAll(".step-pill").forEach((pill) => {
+    const sNum = Number(pill.dataset.step);
+    const done = state.doneSteps.includes(sNum);
+    pill.classList.toggle("active", sNum === stepData.step);
+    pill.classList.toggle("done", done);
+    pill.textContent = done ? `✓${sNum}` : String(sNum);
+  });
+
+  // Populate Guide Card
+  $("guideStepKicker").textContent = stepData.kicker;
+  $("guideStepTitle").textContent = stepData.title;
+  $("guideFrom").textContent = stepData.from;
+  $("guideTo").textContent = stepData.to;
+  $("guideWire").textContent = stepData.wire;
+  $("guideBreaker").textContent = stepData.breaker;
+  $("guideBullets").innerHTML = stepData.bullets.map((b) => `<li>${b}</li>`).join("");
+  $("guideSafety").textContent = stepData.safety;
+  $("guideStepDoneCheck").checked = isDone;
+  $("guideProgressTxt").textContent = `${state.doneSteps.length} / 6 done`;
+  $("btnPrevStep").disabled = stepData.step <= 1;
+  $("btnNextStep").disabled = stepData.step >= 6;
 }
 
 function updateFlowLine(id, mode, intensity) {
@@ -823,18 +1006,56 @@ function switchTab(tabName, nodeId) {
     const active = nodeId ? n.id === nodeId : n.dataset.tab === tabName;
     n.classList.toggle("active-node", active);
   });
-  if (nodeId && HOOKUP_TIPS[nodeId]) {
-    $("hookupTipBar").innerHTML = `<strong>💡 How it hooks up:</strong> ${HOOKUP_TIPS[nodeId]}`;
-  }
+}
+
+function setMode(mode) {
+  state.mode = mode === "sim" ? "sim" : "guide";
+  render();
+}
+
+function setGuideStep(stepNum) {
+  state.guideStep = Math.max(1, Math.min(6, stepNum));
+  renderGuide();
 }
 
 function bindEvents() {
+  // Mode Switcher (Guide vs Simulator)
+  $("btnModeGuide").addEventListener("click", () => setMode("guide"));
+  $("btnModeSim").addEventListener("click", () => setMode("sim"));
+
+  // Guide Step Pills, SVG Step Dots, Prev/Next & Done Checkbox
+  document.querySelectorAll(".step-pill, .step-dot").forEach((el) => {
+    el.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setGuideStep(Number(el.dataset.step));
+    });
+  });
+
+  $("btnPrevStep").addEventListener("click", () => setGuideStep(state.guideStep - 1));
+  $("btnNextStep").addEventListener("click", () => setGuideStep(state.guideStep + 1));
+
+  $("guideStepDoneCheck").addEventListener("change", (e) => {
+    const s = state.guideStep;
+    if (e.target.checked) {
+      if (!state.doneSteps.includes(s)) state.doneSteps.push(s);
+    } else {
+      state.doneSteps = state.doneSteps.filter((x) => x !== s);
+    }
+    saveDoneSteps(state.doneSteps);
+    renderGuide();
+  });
+
   document.querySelectorAll(".tab-btn").forEach((el) => {
     el.addEventListener("click", () => switchTab(el.dataset.tab));
   });
 
   document.querySelectorAll(".node-card").forEach((el) => {
     el.addEventListener("click", () => {
+      if (state.mode === "guide") {
+        const s = Number(el.dataset.guideStep);
+        if (s) setGuideStep(s);
+        return;
+      }
       if (el.id === "nodeShutoff") {
         state.solarShutoffActive = !state.solarShutoffActive;
         switchTab("solar", "nodeShutoff");

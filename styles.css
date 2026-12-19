@@ -584,6 +584,370 @@ body {
   font-weight: 800;
 }
 
+/* ==================== MODE SWITCHING (GUIDE vs SIMULATOR) ==================== */
+body.mode-guide .sim-only {
+  display: none !important;
+}
+
+body.mode-sim .guide-only {
+  display: none !important;
+}
+
+.mode-switcher {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  background: #0b1120;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 4px;
+}
+
+.mode-btn {
+  background: transparent;
+  color: var(--muted);
+  border: none;
+  border-radius: 7px;
+  padding: 8px 14px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  white-space: nowrap;
+}
+
+.mode-btn:hover {
+  color: var(--text);
+}
+
+.mode-btn.active {
+  background: #2563eb;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+}
+
+.sim-controls-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+}
+
+/* ==================== GUIDE MODE DIAGRAM FOCUS ==================== */
+body.mode-guide .node-card {
+  transition: opacity 0.2s ease;
+}
+
+body.mode-guide .node-card.guide-dimmed {
+  opacity: 0.32;
+}
+
+body.mode-guide .node-card.guide-focus .node-bg {
+  stroke: #38bdf8;
+  stroke-width: 2.6;
+  fill: #1b2b45;
+}
+
+body.mode-guide .wire-group {
+  transition: opacity 0.2s ease;
+}
+
+body.mode-guide .wire-group.guide-dimmed {
+  opacity: 0.24;
+}
+
+body.mode-guide .wire-group.guide-focus .wire-base {
+  stroke: #38bdf8;
+  stroke-width: 6;
+}
+
+.guide-card-sub {
+  fill: #e2e8f0;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.guide-card-meta {
+  fill: #94a3b8;
+  font-size: 11px;
+}
+
+.guide-card-wire {
+  fill: #38bdf8;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.step-dot {
+  cursor: pointer;
+}
+
+.step-dot-bg {
+  fill: #0f172a;
+  stroke: #64748b;
+  stroke-width: 2;
+  transition: all 0.18s ease;
+}
+
+.step-dot-txt {
+  fill: #e2e8f0;
+  font-size: 13px;
+  font-weight: 800;
+  pointer-events: none;
+}
+
+.step-dot.active-step .step-dot-bg {
+  fill: #2563eb;
+  stroke: #93c5fd;
+  stroke-width: 2.8;
+}
+
+.step-dot.done-step .step-dot-bg {
+  fill: #15803d;
+  stroke: #4ade80;
+}
+
+/* ==================== GUIDE PANEL (POCKET HOOKUP CARD) ==================== */
+.guide-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.guide-step-pills {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  padding: 12px 14px;
+  background: #0f172a;
+  border-bottom: 1px solid var(--border);
+}
+
+.step-pill {
+  height: 38px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.step-pill:hover {
+  color: var(--text);
+  border-color: #64748b;
+}
+
+.step-pill.active {
+  background: #2563eb;
+  border-color: #60a5fa;
+  color: #ffffff;
+}
+
+.step-pill.done {
+  background: rgba(34, 197, 94, 0.18);
+  border-color: rgba(34, 197, 94, 0.55);
+  color: #4ade80;
+}
+
+.step-pill.active.done {
+  background: #16a34a;
+  border-color: #86efac;
+  color: #ffffff;
+}
+
+.guide-card-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.guide-step-kicker {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #38bdf8;
+  text-transform: uppercase;
+}
+
+.guide-step-title {
+  font-size: 1.15rem;
+  line-height: 1.25;
+  color: #f8fafc;
+  margin-top: -6px;
+}
+
+.guide-route-box {
+  background: #0f172a;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.route-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.route-label {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.route-row strong {
+  font-size: 0.9rem;
+  color: #f8fafc;
+}
+
+.route-arrow {
+  color: #38bdf8;
+  font-weight: 800;
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.guide-wire-box {
+  background: #0f172a;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.guide-checklist-wrap h4 {
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.guide-bullets {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.guide-bullets li {
+  font-size: 0.86rem;
+  color: #e2e8f0;
+  padding-left: 18px;
+  position: relative;
+  line-height: 1.45;
+}
+
+.guide-bullets li::before {
+  content: "•";
+  color: #38bdf8;
+  font-weight: 800;
+  position: absolute;
+  left: 4px;
+}
+
+.guide-safety {
+  background: rgba(250, 204, 21, 0.1);
+  border: 1px solid rgba(250, 204, 21, 0.35);
+  border-radius: 9px;
+  padding: 10px 12px;
+  font-size: 0.8rem;
+  color: #fef08a;
+  line-height: 1.4;
+}
+
+.done-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: rgba(34, 197, 94, 0.08);
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #dcfce7;
+}
+
+.done-checkbox input {
+  width: 19px;
+  height: 19px;
+  accent-color: #22c55e;
+  cursor: pointer;
+}
+
+.guide-nav-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  background: #0f172a;
+  border-top: 1px solid var(--border);
+}
+
+.btn-nav {
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 10px 14px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 42px;
+}
+
+.btn-nav:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-nav-primary {
+  background: #2563eb;
+  border-color: #3b82f6;
+  color: #ffffff;
+}
+
+.guide-progress-txt {
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .mode-switcher {
+    width: 100%;
+  }
+  .mode-btn {
+    padding: 10px 8px;
+    font-size: 0.85rem;
+  }
+  .sim-controls-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
 /* Schematic SVG */
 .schematic-wrap {
   padding: 12px;
